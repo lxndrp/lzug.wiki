@@ -1,36 +1,26 @@
-# lzug-Handbuch
+# lzug Handbuch
 
-`lzug` ist ein nicht produktionsreifer Quellcode-Prototyp für die Organisation
-halbjährlicher Fachinformatiker-Prüfungen durch Prüfungsausschüsse.
+`lzug` unterstützt Prüfungsausschüsse bei der Vorbereitung und Planung von
+Fachinformatiker-Prüfungen. Dieses Wiki ist die vollständige und kanonische
+redaktionelle Handbuchquelle für Fachlichkeit, Nutzung und Administration.
 
-Die Anwendung steht in keiner offiziellen Beziehung zur IHK. Sie enthält nur
-synthetische Demo- und Testdaten, keine produktive Authentifizierung und keine
-Zusage für Self-Hosting oder produktiven Betrieb.
+## Einstieg
 
-## Einstieg nach Zielgruppe
+- [Fachlichkeit](Fachlichkeit): Begriffe, Rollen, Prozesse, User Journeys und Entscheidungsmatrizen.
+- [Nutzung](Nutzung): vorhandene Abläufe der aktuellen Anwendung.
+- [Administration](Administration): die lokale Entwicklungsinstanz und das Zurücksetzen von Demo-Daten.
+- [Entwicklung](Entwicklung): technischer Einstieg und Verweise auf die kanonischen Repository-Dokumente.
 
-- [Fachlichkeit](Fachlichkeit/index.md): Begriffe, Rollen, Prozesse und
-  fachliche Entscheidungsregeln.
-- [Nutzung](Nutzung/index.md): vorhandene Abläufe für Prüfungshalbjahre,
-  Stammdaten und Terminplanung.
-- [Administration](Administration/index.md): die lokale Entwicklungsinstanz
-  starten und ihre Demo-Daten zurücksetzen.
-- [Entwicklung](Entwicklung/index.md): Einrichtung, Beiträge, Architektur und
-  Qualitätsregeln für das Repository.
+Das Wiki beschreibt ausschließlich den vorhandenen Produkt- und Betriebsstand.
+Produktives Hosting, Authentifizierung, Backup, Restore, Upgrade und
+Self-Hosting sind nicht Teil des aktuellen Prototyps.
 
-## Was hier nicht dupliziert wird
+## Technische Quellen
 
-Verbindliche technische Quellen bleiben im
-[Hauptrepository](https://github.com/lxndrp/lzug): ADRs, OpenAPI-Vertrag,
-Datenbankschema und Migrationen, technische Domänenmodelle, Docstrings/TSDoc
-sowie CI-, Security- und Deployment-Konfiguration. Generierte Python-,
-TypeDoc-, OpenAPI- und Schema-Referenzen bleiben technische CI-Artefakte.
+ADRs, OpenAPI-Vertrag, Datenbankschema, Migrationen, technische Modelle,
+generierte Referenzen sowie CI-, Security- und Release-Regeln bleiben im
+[Hauptrepository](https://github.com/lxndrp/lzug) kanonisch.
 
-Produktive Self-Hosting-, Backup- und Upgrade-Anleitungen sind nicht Teil des
-aktuellen Stands.
-
-## Rückmeldung und Mitarbeit
-
-Der veränderliche Umfang steht in den
-[GitHub Issues](https://github.com/lxndrp/lzug/issues). Hinweise zu Beiträgen
-stehen in [CONTRIBUTING.md im Hauptrepository](https://github.com/lxndrp/lzug/blob/master/CONTRIBUTING.md).
+Für die verbindliche lokale Einrichtung und Beiträge gilt
+[CONTRIBUTING.md](https://github.com/lxndrp/lzug/blob/master/CONTRIBUTING.md).
+Der aktuelle Umfang steht in den [GitHub Issues](https://github.com/lxndrp/lzug/issues).
