@@ -3,6 +3,11 @@
 Die verbindliche Anleitung für Einrichtung, lokale Entwicklung, Tests und
 Pull Requests steht direkt im kanonischen [CONTRIBUTING.md](https://github.com/lxndrp/lzug/blob/master/CONTRIBUTING.md).
 
+Dieses Wiki enthält die redaktionelle Anleitung für Menschen. Technische,
+revisionsgebundene Quellen bleiben im Hauptrepository: Architektur, Datenmodell,
+API-Vertrag, Datenbankschema, ADRs, Frontend-Richtlinie, Reviews, Fixtures,
+Lizenz- und Release-Nachweise sowie der Wiki-Publikationsprozess.
+
 Die technische Repository-Dokumentation ist nach Themen gegliedert:
 
 - [Technischer Einstieg](https://github.com/lxndrp/lzug/blob/master/docs/developers/index.md)
