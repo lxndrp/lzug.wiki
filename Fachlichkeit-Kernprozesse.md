@@ -51,6 +51,7 @@ Prozessbeschreibung.
 | --- | --- |
 | [Besetzung und Planbarkeit eines Prüfungstags](Entscheidungsmatrix-Besetzung-und-Planbarkeit) | Prüfungshalbjahr planen |
 | [Ausfall und Ersatzbesetzung](Entscheidungsmatrix-Ausfall-und-Ersatzbesetzung) | Mündliche Prüfung planen und durchführen |
+| [Verbindliche Gesamtbewertung](Entscheidungsmatrix-Verbindliche-Gesamtbewertung) | Prüfungsleistungen bewerten |
 
 ## Bewertungsprozess für Prüfungsleistungen
 

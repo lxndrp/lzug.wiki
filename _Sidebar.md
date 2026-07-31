@@ -20,6 +20,7 @@
 - [User Journey: Ergebnis gemeinsam feststellen](User-Journey-Ergebnis-gemeinsam-feststellen)
 - [Entscheidungsmatrix: Besetzung und Planbarkeit](Entscheidungsmatrix-Besetzung-und-Planbarkeit)
 - [Entscheidungsmatrix: Ausfall und Ersatzbesetzung](Entscheidungsmatrix-Ausfall-und-Ersatzbesetzung)
+- [Entscheidungsmatrix: Verbindliche Gesamtbewertung](Entscheidungsmatrix-Verbindliche-Gesamtbewertung)
 
 ### Nutzung
 

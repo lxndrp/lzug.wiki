@@ -11,11 +11,14 @@ fachliche Regeln als gemeinsame Grundlage fest.
   Berufungsarten von den fachlichen Rollen im Ausschuss.
 - Die verlinkten Prozesssteckbriefe konkretisieren Zweck, Ablauf,
   Verantwortlichkeiten, Regeln und Nachweise der Kernprozesse.
-- Die User Journeys im Unterordner `user-journeys/` dienen als
-  rollenbezogener Abgleich mit dem Frontend.
+- Die verlinkten User Journeys dienen als rollenbezogener Abgleich mit dem
+  Frontend.
 - [Besetzung und Planbarkeit eines Prüfungstags](Entscheidungsmatrix-Besetzung-und-Planbarkeit)
   sowie [Ausfall und Ersatzbesetzung](Entscheidungsmatrix-Ausfall-und-Ersatzbesetzung)
   präzisieren komplexe, bereits festgelegte Entscheidungsregeln.
+- Die [verbindliche Gesamtbewertung](Entscheidungsmatrix-Verbindliche-Gesamtbewertung)
+  trennt Einzelbewertung, Ausschussbewertung und Gesamtbewertung der
+  Prüfungsleistung.
 - [Glossar](Fachlichkeit-Glossar) legt die fachlichen Begriffe einheitlich fest.
 
 Technische Architektur, API-Verträge und das daraus abgeleitete Datenmodell
