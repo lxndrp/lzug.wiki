@@ -1,7 +1,11 @@
 # Entwicklung
 
-Die verbindliche Anleitung für Einrichtung, lokale Entwicklung, Tests und
-Pull Requests steht direkt im kanonischen [CONTRIBUTING.md](https://github.com/lxndrp/lzug/blob/master/CONTRIBUTING.md).
+Die verbindlichen Anleitungen für Einrichtung, lokale Entwicklung, Tests und
+Pull Requests stehen in diesem Entwicklungsbereich: [Einrichtung](Entwicklung-Einrichtung),
+[Arbeitsprozess](Entwicklung-Arbeitsprozess) und
+[Qualität und Sicherheit](Entwicklung-Qualitaet-und-Sicherheit). Das
+[CONTRIBUTING.md](https://github.com/lxndrp/lzug/blob/master/CONTRIBUTING.md)
+fasst die verbindlichen Beitragsregeln zusammen und verweist hierher.
 
 Dieses Wiki enthält die redaktionelle Anleitung für Menschen. Technische,
 revisionsgebundene Quellen bleiben im Hauptrepository: Architektur, Datenmodell,
