@@ -14,7 +14,7 @@ Die technische Repository-Dokumentation ist nach Themen gegliedert:
 - [Architektur](https://github.com/lxndrp/lzug/tree/master/docs/developers/architecture)
 - [Datenmodell](https://github.com/lxndrp/lzug/blob/master/docs/developers/domain-model.md)
 - [Datenbankschema](https://github.com/lxndrp/lzug/blob/master/docs/developers/database-schema.md)
-- [API und Persistenz](https://github.com/lxndrp/lzug/blob/master/docs/developers/architecture/api-and-persistence.md)
+- [Backend und Datenzugriff](https://github.com/lxndrp/lzug/blob/master/docs/developers/architecture/backend.md)
 - [Entscheidungen](https://github.com/lxndrp/lzug/tree/master/docs/developers/decisions)
 - [Review Policy](https://github.com/lxndrp/lzug/blob/master/docs/developers/reviews/index.md)
 - [Wiki-Publikation](https://github.com/lxndrp/lzug/blob/master/docs/developers/wiki-publishing.md)
