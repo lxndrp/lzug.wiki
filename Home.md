@@ -8,12 +8,14 @@ redaktionelle Handbuchquelle für Fachlichkeit, Nutzung und Administration.
 
 - [Fachlichkeit](Fachlichkeit): Begriffe, Rollen, Prozesse, User Journeys und Entscheidungsmatrizen.
 - [Nutzung](Nutzung): vorhandene Abläufe der aktuellen Anwendung.
-- [Administration](Administration): die lokale Entwicklungsinstanz und das Zurücksetzen von Demo-Daten.
+- [Administration](Administration): Installation, Konfiguration, Datensicherung,
+  Wiederherstellung und Betriebsgrenzen einer eigenen Instanz.
 - [Entwicklung](Entwicklung): technischer Einstieg und Verweise auf die kanonischen Repository-Dokumente.
 
 Das Wiki beschreibt ausschließlich den vorhandenen Produkt- und Betriebsstand.
-Produktives Hosting, Authentifizierung, Backup, Restore, Upgrade und
-Self-Hosting sind nicht Teil des aktuellen Prototyps.
+Die lokale Kennwort-/TOTP-Authentifizierung und die Betreiber-CLI sind
+implementiert; der Status als nicht produktreifer Prototyp bleibt davon
+unberührt.
 
 ## Technische Quellen
 

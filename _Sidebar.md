@@ -33,8 +33,10 @@
 ### Administration
 
 - [Überblick](Administration)
-- [Lokale Laufzeit](Administration-Lokale-Laufzeit)
-- [Daten und Zurücksetzen](Administration-Daten-und-Zuruecksetzen)
+- [Installation und Konfiguration](Administration-Installation-und-Konfiguration)
+- [Backup, Prüfung und Restore](Administration-Backup-Pruefung-und-Restore)
+- [Update und Rollback](Administration-Update-und-Rollback)
+- [Verantwortung, Grenzen und Support](Administration-Verantwortung-Grenzen-und-Support)
 
 ### Entwicklung
 
