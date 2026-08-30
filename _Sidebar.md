@@ -34,9 +34,9 @@
 
 - [Überblick](Administration)
 - [Installation und Konfiguration](Administration-Installation-und-Konfiguration)
-- [Backup, Prüfung und Restore](Administration-Backup-Pruefung-und-Restore)
+- [Backup, Restore und Vollexport](Administration-Backup-Pruefung-und-Restore)
 - [Update und Rollback](Administration-Update-und-Rollback)
-- [Verantwortung, Grenzen und Support](Administration-Verantwortung-Grenzen-und-Support)
+- [Verantwortung, Datenlebenszyklus und Support](Administration-Verantwortung-Grenzen-und-Support)
 
 ### Entwicklung
 

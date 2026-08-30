@@ -1,4 +1,4 @@
-# Backup, Prüfung und Restore
+# Backup, Restore und Vollexport
 
 Diese Verfahren stehen ab `v0.6.0` zur Verfügung.
 Ein vollständiges Backup ist ein geschütztes `.lzug`-Artefakt aus Datenbank,
@@ -75,6 +75,60 @@ Kopie; die vollständige fachliche und kryptographische Prüfung bleibt
 `artifact-verify`.
 Zeitplanung, Rotation, externe Übertragung, Aufbewahrung und Löschung sind nicht
 in lzug automatisiert.
+
+## Geschützten Vollexport erzeugen
+
+Ein instanzweites Vollexport-Artefakt darf nur für einen ausdrücklich
+autorisierten Empfänger erzeugt werden.
+Lassen Sie sich dessen öffentlichen X25519-Schlüssel und erwarteten
+Schlüsselfingerabdruck über einen verifizierten Weg bereitstellen.
+Der private Schlüssel bleibt beim Empfänger oder einer gesondert autorisierten
+Schlüsselverwahrung; die Erzeugung benötigt ihn nicht.
+
+```sh
+EXPORT_RECIPIENT_PUBLIC_KEY='x25519:<base64url der 32 öffentlichen Bytes>'
+./lzug-admin --engine "$ENGINE" --container "$CONTAINER" \
+  full-export --recipient-public-key "$EXPORT_RECIPIENT_PUBLIC_KEY"
+```
+
+Die JSON-Antwort muss `ok: true`, `artifact_type: "full_export"`, den
+Artefaktnamen, den Datenstichtag und den erwarteten
+`recipient_key_fingerprint` ausweisen.
+Der technische Betreiber erhält dadurch weder den privaten Empfängerschlüssel
+noch fachliche Leserechte.
+`lzug-admin` zeigt keine exportierten Fachdaten oder Dokumentinhalte an.
+
+Der Empfänger oder eine dafür gesondert autorisierte Schlüsselverwahrung prüft
+das Artefakt mit dem privaten Schlüssel über den geschützten stdin-Kanal:
+
+```sh
+PRIVATE_KEY_FILE=/geschuetzter/pfad/lzug-export-private-key
+./lzug-admin --engine "$ENGINE" --container "$CONTAINER" \
+  artifact-verify --artifact '<artifact-name>' < "$PRIVATE_KEY_FILE"
+```
+
+Kopieren Sie das erfolgreich geprüfte Artefakt anschließend wie ein Backup aus
+dem Container, prüfen Sie die externe Kopie erneut und entfernen Sie nicht mehr
+benötigte Quell- und Zwischenkopien nach dem freigegebenen Löschverfahren.
+`v0.6.0` bietet dafür keine automatische Übertragung oder Artefaktlöschung.
+
+Nach der Entschlüsselung enthält der Vollexport fachliche Tabellen mit stabilen
+Exportkennungen und Beziehungen, vorhandene Dokumente, verwendete Wertelisten,
+eine Formatbeschreibung und das
+[versionierte JSON-Schema](https://github.com/lxndrp/lzug/blob/master/docs/developers/reference/full-export-v1.schema.json).
+Ausgeschlossen sind insbesondere Konten und Authentifizierungsdaten, Passwort-
+Hashes, TOTP-Secrets, Sitzungen, Einladungs- und Recovery-Geheimnisse,
+Kalenderfeed-Token, Push-Endpunkte, Zustell-Claims und technische
+Migrationsdaten.
+
+Der Vollexport bildet den zum Datenstichtag vorhandenen fachlichen
+Instanzbestand ab.
+Er ist weder personenbezogen noch auf einen einzelnen Ausschuss beschränkbar,
+rekonstruiert keine bereits gelöschten Datensätze und kann nicht als Backup
+wiederhergestellt oder in eine andere lzug-Instanz importiert werden.
+Die Verantwortung für Freigabe, Empfänger, Ablage, Übertragung, Aufbewahrung und
+Löschung beschreibt
+[Verantwortung, Datenlebenszyklus und Support](Administration-Verantwortung-Grenzen-und-Support).
 
 ## Restore vorbereiten
 
