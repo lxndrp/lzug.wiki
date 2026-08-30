@@ -8,16 +8,16 @@ revisionsgebundene Quellen bleiben im Hauptrepository: Architektur, Datenmodell,
 API-Vertrag, Datenbankschema, ADRs, Frontend-Richtlinie, Reviews, Fixtures,
 Lizenz- und Release-Nachweise sowie der Wiki-Publikationsprozess.
 
-Die technische Repository-Dokumentation ist nach Themen gegliedert:
+Die technische Repository-Dokumentation besteht aus einem Einstieg und fünf
+Kernbereichen:
 
 - [Technischer Einstieg](https://github.com/lxndrp/lzug/blob/master/docs/developers/index.md)
-- [Architektur](https://github.com/lxndrp/lzug/tree/master/docs/developers/architecture)
-- [Datenmodell](https://github.com/lxndrp/lzug/blob/master/docs/developers/domain-model.md)
-- [Datenbankschema](https://github.com/lxndrp/lzug/blob/master/docs/developers/database-schema.md)
-- [Backend und Datenzugriff](https://github.com/lxndrp/lzug/blob/master/docs/developers/architecture/backend.md)
-- [Entscheidungen](https://github.com/lxndrp/lzug/tree/master/docs/developers/decisions)
-- [Review Policy](https://github.com/lxndrp/lzug/blob/master/docs/developers/reviews/index.md)
-- [Wiki-Publikation](https://github.com/lxndrp/lzug/blob/master/docs/developers/wiki-publishing.md)
+- [Fachmodell und Verträge](https://github.com/lxndrp/lzug/blob/master/docs/developers/data-and-contracts.md)
+- [Architektur und Entscheidungen](https://github.com/lxndrp/lzug/blob/master/docs/developers/architecture.md)
+- [Komponenten](https://github.com/lxndrp/lzug/blob/master/docs/developers/components.md)
+- [Delivery und Veröffentlichung](https://github.com/lxndrp/lzug/blob/master/docs/developers/delivery.md)
+- [Entwicklung](https://github.com/lxndrp/lzug/blob/master/docs/developers/development.md)
+- [ADR-Register](https://github.com/lxndrp/lzug/blob/master/docs/developers/decisions/index.md)
 
 Die übrigen Wiki-Seiten in diesem Bereich geben den aktuellen technischen
 Kontext wieder. Technische Verträge, Code-Referenzen und CI-Konfiguration

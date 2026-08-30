@@ -43,7 +43,7 @@ Ports, eine eigene SQLite-Datei unter `var/e2e/` und Demo-Seed-Daten. Für
 reproduzierbare Diagnosen kann `LZUG_E2E_RUN_ID` gesetzt werden.
 
 Demo-, Unit- und Browserdaten folgen der
-[kanonischen synthetischen Fixture-Grundlage](https://github.com/lxndrp/lzug/blob/master/docs/developers/synthetic-fixtures.md).
+[kanonischen synthetischen Fixture-Grundlage](https://github.com/lxndrp/lzug/blob/master/docs/developers/development.md#synthetische-fixtures).
 
 ## VS Code
 

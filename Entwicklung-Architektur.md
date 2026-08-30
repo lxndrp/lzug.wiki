@@ -1,17 +1,10 @@
 # Architekturübersicht
 
-`lzug` besteht aus einem Angular-Frontend in `frontend/`, einem Python-Backend in `backend/`, einer lokalen SQLite-Datenbank und einem statischen frühen Prototypen unter `prototypes/pruefungsrunde-prototyp/`. Die produktive Weiterentwicklung findet im Frontend und Backend statt; der Prototyp bleibt ausschließlich fachliche und UX-bezogene Referenz.
+Die aktuelle revisionsgebundene Architektur steht im Hauptrepository.
+Dieses Wiki führt nur zu den technischen Quellen und pflegt keine zweite
+Fassung von Systemgrenzen, Komponenten, Verträgen oder Toolversionen.
 
-Die zentralen Schichten sind:
-
-```text
-Angular-Frontend
-  -> JSON-API mit OpenAPI-Vertrag
-  -> HTTP-Handler, Repositories und Planungsservice
-  -> SQLAlchemy-Modelle und Store
-  -> SQLite-Datenbank
-```
-
-Python `3.14.6`, Node.js `26.5.0`, npm, `mise`, `uv` und Task sind projektweit festgelegt. Die Pins liegen in `.mise.toml`, `.python-version`, `.node-version`, `uv.lock` und `frontend/package-lock.json`; die lokalen Workflows stehen in `Taskfile.yml`.
-
-Die Architekturentscheidungen stehen als [ADRs](https://github.com/lxndrp/lzug/tree/master/docs/developers/decisions).
+- [Architektur und Entscheidungen](https://github.com/lxndrp/lzug/blob/master/docs/developers/architecture.md)
+- [Komponenten](https://github.com/lxndrp/lzug/blob/master/docs/developers/components.md)
+- [Fachmodell und Verträge](https://github.com/lxndrp/lzug/blob/master/docs/developers/data-and-contracts.md)
+- [ADR-Register](https://github.com/lxndrp/lzug/blob/master/docs/developers/decisions/index.md)

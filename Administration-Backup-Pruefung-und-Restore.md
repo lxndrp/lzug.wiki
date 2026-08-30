@@ -211,4 +211,4 @@ fehlende optionale E-Mail- oder Web-Push-Konfiguration als `restricted`.
 Die automatisierten Referenztests für Snapshot, Beschädigung, falschen
 Schlüssel, leeren Restore, bestätigte Ersetzung, Migration und wiederhergestellte
 TOTP-Anmeldung liegen im
-[ausführbaren Backend- und Containervertrag](https://github.com/lxndrp/lzug/blob/master/docs/developers/architecture/backup-restore-export.md).
+[lokalen Admin- und Artefaktvertrag](https://github.com/lxndrp/lzug/blob/master/docs/developers/data-and-contracts.md#lokaler-admin-und-artefaktvertrag).

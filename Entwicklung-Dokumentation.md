@@ -12,7 +12,7 @@ die jeweiligen Fachseiten. Technisches Datenmodell, API-Vertrag und
 Architektur verbleiben im Entwicklerhandbuch.
 
 Die verbindlichen technischen Dokumentations- und ADR-Regeln stehen in der
-[Repository-Dokumentationskonvention](https://github.com/lxndrp/lzug/blob/master/docs/developers/documentation.md).
+[Repository-Dokumentationskonvention](https://github.com/lxndrp/lzug/blob/master/docs/developers/development.md#dokumentation-bearbeiten).
 Dieses Wiki beschreibt nur die redaktionelle Pflege und die Auffindbarkeit für
 menschliche Mitwirkende; es ist keine Kopie der technischen Referenz.
 

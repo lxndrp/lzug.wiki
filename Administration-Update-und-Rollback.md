@@ -183,5 +183,5 @@ Private Schlüssel, Env-Werte, Pfade und Fachdaten gehören nicht in den
 Nachweis.
 
 Der ausführbare technische Vertrag bleibt im Hauptrepository unter
-[Upgrade und Rollback](https://github.com/lxndrp/lzug/blob/master/docs/developers/architecture/upgrade-rollback.md)
+[Betreiber-CLI](https://github.com/lxndrp/lzug/blob/master/docs/developers/components.md#betreiber-cli)
 kanonisch.
