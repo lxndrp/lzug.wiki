@@ -41,9 +41,9 @@ abweichende Release-Identität werden vor dem Backendaufruf abgewiesen.
 
 Erstellen Sie außerhalb des Repositorys eine temporäre, nur für den
 Service-Account lesbare Env-Datei mit der wirksamen Laufzeitkonfiguration.
-Sie muss insbesondere `LZUG_BACKUP_RECIPIENT_PUBLIC_KEY` enthalten.
-Der private Empfängerschlüssel gehört nicht in diese Datei und wird später nur
-über stdin übergeben.
+Der aktive öffentliche Backup-Empfänger liegt ab v0.7.0 auditiert im
+Datenbestand; der private Empfängerschlüssel gehört weder in diese Datei noch
+in den Container.
 
 Stoppen Sie die Referenzinstallation und starten Sie den Wartungscontainer mit
 demselben persistenten Volume:
@@ -68,17 +68,21 @@ Das Backend weist den Lifecycle-Aufruf außerdem ab, wenn der normale
 
 ## Upgrade durchführen
 
-`upgrade` prüft Release-Identität, Migrationshistorie, Zielpfad und
+`upgrade apply` prüft Release-Identität, Migrationshistorie, Zielpfad und
 Wartungsgrenze.
-Danach erzeugt es selbst ein vollständiges Backup des aktuellen Datenstands und
-prüft dieses mit dem privaten Empfängerschlüssel, bevor eine Migration beginnt.
+Die CLI erzeugt davor lokal ein age-geschütztes vollständiges Backup des
+aktuellen Datenstands und prüft es mit der lokalen privaten Identität, bevor
+eine Migration beginnt.
 
 Bei ausstehenden Migrationen ist die ausdrückliche Bestätigung zwingend:
 
 ```sh
-PRIVATE_KEY_FILE=/geschuetzter/pfad/lzug-backup-private-key
+PRIVATE_KEY_FILE=/geschuetzter/pfad/lzug-backup.agekey
 ./lzug-admin --engine "$ENGINE" --container lzug-maintenance \
-  upgrade --confirm-irreversible < "$PRIVATE_KEY_FILE"
+  upgrade apply \
+  --backup-output ./lzug-pre-upgrade.lzug \
+  --identity-file "$PRIVATE_KEY_FILE" \
+  --confirm-irreversible
 ```
 
 Die Bestätigung ersetzt weder Backup noch kryptographische und fachliche
@@ -89,7 +93,7 @@ vollständige Backup wird trotzdem erzeugt und geprüft.
 Ein geeignetes Backup muss entschlüsselbar und vollständig sein, exakt zum
 Quellschema und zum ausstehenden Zielpfad passen und darf keine fehlende
 Pflichtkonfiguration melden.
-Fehlender öffentlicher Schlüssel, falscher privater Schlüssel, Beschädigung,
+Fehlender öffentlicher Empfänger, falsche private Identität, Beschädigung,
 inkompatibles Schema oder ungeprüftes Zielimage brechen vor der Migration ab.
 
 ## Erfolgreiches Upgrade aktivieren
@@ -105,7 +109,7 @@ export LZUG_IMAGE="$TARGET_IMAGE"
 CONTAINER_ID="$("$ENGINE" compose -f compose.yaml ps -q lzug)"
 CONTAINER="$("$ENGINE" inspect --format '{{.Name}}' "$CONTAINER_ID")"
 CONTAINER="${CONTAINER#/}"
-./lzug-admin --engine "$ENGINE" --container "$CONTAINER" doctor
+./lzug-admin --engine "$ENGINE" --container "$CONTAINER" system doctor
 curl -fsS http://127.0.0.1:8000/api/ready
 ```
 
@@ -148,11 +152,11 @@ Release-Digests und `lzug-admin` aus exakt demselben älteren Release.
 Vorbereitung, Attestation, gestoppter Anwendungscontainer, Volume und
 Wartungsgrenze entsprechen dem Upgrade-Ablauf.
 Das Zielrelease muss diesen Lifecycle-Vertrag selbst enthalten;
-`v0.5.0` und ältere Releases können deshalb nicht per `lzug-admin rollback`
+`v0.5.0` und ältere Releases können deshalb nicht per `lzug-admin upgrade rollback`
 freigegeben werden.
 
 ```sh
-./lzug-admin --engine "$ENGINE" --container lzug-maintenance rollback
+./lzug-admin --engine "$ENGINE" --container lzug-maintenance upgrade rollback
 ```
 
 `rollback` verändert weder Datenbank noch Dokumente.

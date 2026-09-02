@@ -2,7 +2,8 @@
 
 Diese Seiten sind die kanonische redaktionelle Betreiberanleitung für eine
 einzelne selbst gehostete lzug-Instanz.
-Sie beschreiben den für `v0.6.0` implementierten Betriebsvertrag.
+Sie beschreiben den ab `v0.7.0` geltenden Betriebsvertrag und kennzeichnen den
+Wiederherstellungspfad für ältere v0.6-Artefakte.
 Führen Sie releasegebundene Schritte nur mit einer tatsächlich unter
 [Releases](https://github.com/lxndrp/lzug/releases) veröffentlichten Version und
 den zugehörigen Artefakten aus.

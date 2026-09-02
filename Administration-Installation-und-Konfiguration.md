@@ -13,8 +13,9 @@ Sie verwendet das veröffentlichte OCI-Image, die zum selben Release gehörende
 - ein betreiberseitiger HTTPS-Reverse-Proxy für jeden Zugriff außerhalb des
   Hosts;
 - ein veröffentlichtes lzug-Release für Betrieb und CLI;
-- ein getrennt und geschützt verwahrtes X25519-Empfängerschlüsselpaar, wenn
-  vollständige Backups genutzt werden sollen.
+- ein mit `lzug-admin recipient-key generate` erzeugtes und getrennt
+  verwahrtes X25519-age-Schlüsselpaar, wenn vollständige Backups genutzt
+  werden sollen.
 
 Es gibt keine validierte Mindestgröße für CPU, Arbeitsspeicher oder Datenträger.
 Planen Sie zusätzlich zum aktuellen Datenbestand Platz für Dokumente,
@@ -87,7 +88,7 @@ Umgebungswerte nicht zuverlässig.
 | `LZUG_DATABASE_URL` | leer, optional; nicht gemeinsam mit `LZUG_DATABASE_PATH` setzen | **ja**, falls die URL Zugangsdaten enthält | wählt die Datenbank-URL; keine automatische Datenübertragung |
 | `LZUG_DOCUMENTS_PATH` | `/data/documents`, optional | enthält gegebenenfalls sensible Pfadinformationen | wählt den Dokumentpfad; keine automatische Datenübertragung |
 | `LZUG_BACKUPS_PATH` | `/data/backups`, optional | enthält gegebenenfalls sensible Pfadinformationen | wählt den Artefaktpfad; keine automatische Datenübertragung |
-| `LZUG_BACKUP_RECIPIENT_PUBLIC_KEY` | leer, optional; für `backup-create` **Pflicht** | nein, nur öffentlicher X25519-Schlüssel | aktiviert geschützte Backups für den angegebenen Empfänger |
+| `LZUG_BACKUP_RECIPIENT_PUBLIC_KEY` | leer, nur Übergang von v0.6.x | nein, nur öffentlicher X25519-Schlüssel | wird beim Upgrade einmalig in die auditierte Empfängerkonfiguration übernommen; ab v0.7.0 `backup recipient set|replace` verwenden |
 | `LZUG_REQUIRED_EXTERNAL_CONFIG` | leer, optional; kommaseparierte `LZUG_*`-Namen | nein, Werte dürfen hier nicht stehen | bestimmt die Readiness nach Restore |
 | `LZUG_HEALTHCHECK_URL` | `http://127.0.0.1:8000/api/health`, optional | nein | ändert nur den internen Loopback-Healthcheck |
 | `LZUG_HTTPS_ONLY` | `true`, optional | nein | steuert sichere Session-Cookies; für HTTPS-Betrieb `true` lassen |

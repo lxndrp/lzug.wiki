@@ -1,214 +1,146 @@
 # Backup, Restore und Vollexport
 
-Diese Verfahren stehen ab `v0.6.0` zur Verfügung.
-Ein vollständiges Backup ist ein geschütztes `.lzug`-Artefakt aus Datenbank,
-Dokumenten und anwendungseigenem Authentifizierungsschlüssel.
-Ein Vollexport ist dagegen ein geschütztes offenes Fachartefakt ohne
-Authentifizierungs-, Sitzungs- oder Betriebsgeheimnisse und kein Restore-Eingang.
+Ein vollständiges Backup enthält Datenbank, Dokumente und anwendungseigene Authentifizierungsschlüssel.
+Ein Vollexport enthält fachliche Daten und Dokumente, aber keine Authentifizierungs-, Sitzungs-, Zustell- oder Betriebsgeheimnisse und ist kein Restore-Eingang.
 
-Direkte Kopien der laufenden SQLite-Datei oder des Volumes sind kein
-unterstütztes Backup.
-Nur `lzug-admin` orchestriert den konsistenten Snapshot über den versionierten
-Backendvertrag.
+Ab v0.7.0 erzeugt `lzug-admin` geschützte Artefakte im offenen age-Format.
+Der private Schlüssel verbleibt immer auf dem Bedienrechner; das Backend erhält nur den öffentlichen Backup-Empfänger und Klartext-Paketströme innerhalb des lokalen Container-Transports.
 
-## Schlüssel und Aufbewahrung vorbereiten
+## Schlüssel erzeugen und unabhängig sichern
 
-Für Backup und Restore benötigen Sie ein X25519-Empfängerschlüsselpaar in den
-vom Release unterstützten Formen:
+Erzeugen Sie ein ausschließlich für lzug-Backups verwendetes X25519-age-Schlüsselpaar:
 
-```text
-x25519:<base64url der 32 öffentlichen Bytes>
-x25519-private:<base64url der 32 privaten Bytes>
+```console
+lzug-admin recipient-key generate \
+  --identity-file /geschuetzter/pfad/lzug-backup.agekey \
+  --recipient-file /geschuetzter/pfad/lzug-backup.agepub
 ```
 
-`v0.6.0` erzeugt oder verwaltet dieses Schlüsselpaar nicht.
-Erzeugen Sie es mit einem geeigneten vertrauenswürdigen Schlüsselwerkzeug und
-bewahren Sie den privaten Schlüssel getrennt von Host, Container, Volume und
-Backups auf.
-Konfigurieren Sie ausschließlich den öffentlichen Schlüssel als
-`LZUG_BACKUP_RECIPIENT_PUBLIC_KEY` und erzeugen Sie den Container danach mit
-`compose up -d` neu.
+Die private Datei wird neu und restriktiv geschützt angelegt; vorhandene Ziele werden nicht überschrieben.
+Sichern Sie sie unabhängig vom lzug-Host, Container, `/data`-Volume und den Backup-Artefakten.
+Ohne diese Identität sind die zugehörigen Artefakte nicht wiederherstellbar.
 
-Der private Schlüssel darf nicht in argv, Umgebungsvariablen, Logs oder
-Shell-Historien erscheinen.
-Die folgenden Beispiele lesen ihn aus einer lokal geschützten Datei mit Modus
-`0600`; ein Secret-Provider kann stattdessen direkt auf stdin schreiben.
+Prüfen Sie eine private oder öffentliche Datei ohne Ausgabe des privaten Werts:
 
-## Backup erzeugen und nicht mutierend prüfen
-
-Die Variablen `ENGINE` und `CONTAINER` werden wie unter
-[Installation und Konfiguration](Administration-Installation-und-Konfiguration)
-ermittelt.
-
-```sh
-./lzug-admin --engine "$ENGINE" --container "$CONTAINER" backup-create
+```console
+lzug-admin recipient-key inspect --key-file /geschuetzter/pfad/lzug-backup.agekey
 ```
 
-Die JSON-Antwort nennt in `result.artifact` den Artefaktnamen.
-Prüfen Sie genau dieses Artefakt mit dem passenden privaten Schlüssel:
+Vergleichen Sie den vollständigen `sha256:`-Fingerabdruck über einen verifizierten Kanal.
 
-```sh
-PRIVATE_KEY_FILE=/geschuetzter/pfad/lzug-backup-private-key
-./lzug-admin --engine "$ENGINE" --container "$CONTAINER" \
-  artifact-verify --artifact '<artifact-name>' < "$PRIVATE_KEY_FILE"
+## Backup-Empfänger aktivieren und wechseln
+
+Setzen Sie den ersten Empfänger mit einem lokalen Besitznachweis:
+
+```console
+lzug-admin --container "$CONTAINER" backup recipient set \
+  --identity-file /geschuetzter/pfad/lzug-backup.agekey
 ```
 
-Die Prüfung entschlüsselt Schutz und Manifest, validiert Prüfsummen,
-Datenbankintegrität, Dokumentbeziehungen, Authentifizierungsschlüssel,
-TOTP-Secrets und Versionskompatibilität, verändert aber keine Fachdaten und
-schreibt keinen Operationsnachweis.
-Ein Backup gilt erst nach Exit `0` und `ok: true` als verwendbar.
+`backup recipient show` zeigt nur den öffentlichen Empfänger, das Verfahren, den Fingerabdruck und den Aktivierungszeitpunkt.
+Ein Wechsel verlangt eine neue lokale Identität und bestätigt den alten und neuen Fingerabdruck:
 
-Kopieren Sie das erfolgreich geprüfte Artefakt anschließend aus dem Container
-und prüfen Sie die externe Kopie erneut, bevor sie rotiert oder ausgelagert
-wird:
-
-```sh
-"$ENGINE" cp \
-  "$CONTAINER:/data/backups/<artifact-name>" \
-  "./<artifact-name>"
-sha256sum "./<artifact-name>"
+```console
+lzug-admin --container "$CONTAINER" backup recipient replace \
+  --identity-file /geschuetzter/pfad/lzug-backup-neu.agekey
 ```
 
-Der SHA-256-Wert dient nur zur Identifikation der verschlüsselten externen
-Kopie; die vollständige fachliche und kryptographische Prüfung bleibt
-`artifact-verify`.
-Zeitplanung, Rotation, externe Übertragung, Aufbewahrung und Löschung sind nicht
-in lzug automatisiert.
+Nichtinteraktive Automatisierung ergänzt `--force`.
+Der Wechsel schlüsselt vorhandene Artefakte nicht um; bewahren Sie alte Identitäten deshalb bis zum Ende der Aufbewahrung der zugehörigen Artefakte auf.
+Der Empfänger kann nicht ersatzlos gelöscht werden.
 
-## Geschützten Vollexport erzeugen
+Eine vorhandene syntaktisch gültige v0.6-Konfiguration über `LZUG_BACKUP_RECIPIENT_PUBLIC_KEY` wird beim Upgrade einmalig übernommen.
+Danach ist die auditierte Datenbankkonfiguration maßgeblich.
 
-Ein instanzweites Vollexport-Artefakt darf nur für einen ausdrücklich
-autorisierten Empfänger erzeugt werden.
-Lassen Sie sich dessen öffentlichen X25519-Schlüssel und erwarteten
-Schlüsselfingerabdruck über einen verifizierten Weg bereitstellen.
-Der private Schlüssel bleibt beim Empfänger oder einer gesondert autorisierten
-Schlüsselverwahrung; die Erzeugung benötigt ihn nicht.
+## Backup erzeugen und prüfen
 
-```sh
-EXPORT_RECIPIENT_PUBLIC_KEY='x25519:<base64url der 32 öffentlichen Bytes>'
-./lzug-admin --engine "$ENGINE" --container "$CONTAINER" \
-  full-export --recipient-public-key "$EXPORT_RECIPIENT_PUBLIC_KEY"
+Die Zieldatei liegt auf dem Bedienrechner und muss neu sein:
+
+```console
+lzug-admin --container "$CONTAINER" backup create \
+  --output ./lzug-backup.lzug
+
+lzug-admin --container "$CONTAINER" backup verify \
+  --artifact ./lzug-backup.lzug \
+  --identity-file /geschuetzter/pfad/lzug-backup.agekey
 ```
 
-Die JSON-Antwort muss `ok: true`, `artifact_type: "full_export"`, den
-Artefaktnamen, den Datenstichtag und den erwarteten
-`recipient_key_fingerprint` ausweisen.
-Der technische Betreiber erhält dadurch weder den privaten Empfängerschlüssel
-noch fachliche Leserechte.
-`lzug-admin` zeigt keine exportierten Fachdaten oder Dokumentinhalte an.
+Ein Backup gilt erst nach Exit `0` und erfolgreicher vollständiger Prüfung als verwendbar.
+`artifact inspect --artifact ./lzug-backup.lzug` zeigt ohne Schlüssel nur Format, Verfahrensfassung und benötigten Fingerabdruck.
+Protokollieren Sie Artefaktdigest, Fingerabdruck, Zeitpunkt, CLI-/Releaseversion und Prüfergebnis, aber keine Identität oder Fachdaten.
 
-Der Empfänger oder eine dafür gesondert autorisierte Schlüsselverwahrung prüft
-das Artefakt mit dem privaten Schlüssel über den geschützten stdin-Kanal:
+## Vollexport erzeugen und prüfen
 
-```sh
-PRIVATE_KEY_FILE=/geschuetzter/pfad/lzug-export-private-key
-./lzug-admin --engine "$ENGINE" --container "$CONTAINER" \
-  artifact-verify --artifact '<artifact-name>' < "$PRIVATE_KEY_FILE"
+Der Export erhält genau einen ausdrücklich autorisierten öffentlichen age-Empfänger und verändert die Backup-Konfiguration nicht:
+
+```console
+lzug-admin --container "$CONTAINER" export create \
+  --recipient 'age1...' \
+  --output ./lzug-export.lzug
 ```
 
-Kopieren Sie das erfolgreich geprüfte Artefakt anschließend wie ein Backup aus
-dem Container, prüfen Sie die externe Kopie erneut und entfernen Sie nicht mehr
-benötigte Quell- und Zwischenkopien nach dem freigegebenen Löschverfahren.
-`v0.6.0` bietet dafür keine automatische Übertragung oder Artefaktlöschung.
+Bestätigen Sie interaktiv den vollständigen Fingerabdruck oder verwenden Sie nichtinteraktiv `--force`.
+Der Empfänger prüft anschließend lokal:
 
-Nach der Entschlüsselung enthält der Vollexport fachliche Tabellen mit stabilen
-Exportkennungen und Beziehungen, vorhandene Dokumente, verwendete Wertelisten,
-eine Formatbeschreibung und das
-[versionierte JSON-Schema](https://github.com/lxndrp/lzug/blob/master/docs/developers/reference/full-export-v1.schema.json).
-Ausgeschlossen sind insbesondere Konten und Authentifizierungsdaten, Passwort-
-Hashes, TOTP-Secrets, Sitzungen, Einladungs- und Recovery-Geheimnisse,
-Kalenderfeed-Token, Push-Endpunkte, Zustell-Claims und technische
-Migrationsdaten.
-
-Der Vollexport bildet den zum Datenstichtag vorhandenen fachlichen
-Instanzbestand ab.
-Er ist weder personenbezogen noch auf einen einzelnen Ausschuss beschränkbar,
-rekonstruiert keine bereits gelöschten Datensätze und kann nicht als Backup
-wiederhergestellt oder in eine andere lzug-Instanz importiert werden.
-Die Verantwortung für Freigabe, Empfänger, Ablage, Übertragung, Aufbewahrung und
-Löschung beschreibt
-[Verantwortung, Datenlebenszyklus und Support](Administration-Verantwortung-Grenzen-und-Support).
-
-## Restore vorbereiten
-
-1. Wählen Sie ein veröffentlichtes Zielrelease, dessen Restorevertrag den
-   Quellstand unterstützt.
-2. Stellen Sie denselben privaten Empfängerschlüssel und alle externen
-   Pflichtkonfigurationen bereit.
-3. Starten Sie das Zielimage mit einem leeren oder ausdrücklich zu ersetzenden
-   `/data`-Volume.
-4. Sperren Sie den öffentlichen Zugriff am Reverse Proxy für die Dauer des
-   Restore.
-5. Kopieren Sie das Artefakt nach `/data/backups` und prüfen Sie es dort erneut.
-
-```sh
-"$ENGINE" cp \
-  "./<artifact-name>" \
-  "$CONTAINER:/data/backups/<artifact-name>"
-./lzug-admin --engine "$ENGINE" --container "$CONTAINER" \
-  artifact-verify --artifact '<artifact-name>' < "$PRIVATE_KEY_FILE"
+```console
+lzug-admin --container "$CONTAINER" export verify \
+  --artifact ./lzug-export.lzug \
+  --identity-file /geschuetzter/pfad/export.agekey
 ```
 
-Ein Backup einer neueren Anwendung, ein unbekanntes oder zu altes Schema, ein
-falscher Schlüssel, eine beschädigte Datei oder fehlende Pflichtkonfiguration
-bricht vor der Aktivierung ab.
-Restore installiert oder aktualisiert das Anwendungsimage nicht.
+## Restore durchführen
 
-## Leere Instanz wiederherstellen
+Prüfen Sie Artefakt, Identität, freien Speicher, Zielrelease und erforderliche externe Konfiguration vor der Mutation.
+Ein leeres Ziel wird mit folgendem Befehl wiederhergestellt:
 
-Auf einer fachlich leeren Zielinstanz ist keine Ersetzungsfreigabe nötig:
-
-```sh
-./lzug-admin --engine "$ENGINE" --container "$CONTAINER" \
-  backup-restore --artifact '<artifact-name>' < "$PRIVATE_KEY_FILE"
+```console
+lzug-admin --container "$CONTAINER" backup restore \
+  --artifact ./lzug-backup.lzug \
+  --identity-file /geschuetzter/pfad/lzug-backup.agekey
 ```
 
-Der Erfolg muss die Phasen `precheck`, `prepared_restore`, gegebenenfalls
-`migration`, `postcheck` und `activation` enthalten.
-Ältere unterstützte Schemastände werden nur im vorbereiteten Restore-Verzeichnis
-mit den regulären Vorwärtsmigrationen aktualisiert.
+Ein nicht leeres Ziel benötigt zusätzlich `--replace`.
+Die CLI erzeugt davor ein neues age-geschütztes Sicherheitsbackup im Verzeichnis des Eingabeartefakts; erst danach darf das Backend den vollständig vorbereiteten Stand aktivieren.
+Prüfen und archivieren Sie den gemeldeten Pfad des Sicherheitsartefakts.
 
-## Bestehende Instanz ausdrücklich ersetzen
+Nach dem Restore prüfen Sie mindestens:
 
-Ein nicht leeres Ziel wird ohne `--replace` mit Exit `29` vor jeder Ersetzung
-abgewiesen.
-Prüfen Sie Instanz, Artefakt und Wartungsfenster nochmals, bevor Sie die
-vollständige Ersetzung ausdrücklich freigeben:
+1. `lzug-admin system status` und `lzug-admin system doctor` melden den erwarteten Stand.
+2. Die Anwendung ist ready und eine berechtigte Anmeldung funktioniert.
+3. Prüflinge, Dokumente, Ausschüsse und bestätigte Termine sind stichprobenartig vorhanden.
+4. Frühere Sitzungen und kurzlebige Recovery-Zustände sind wie dokumentiert zurückgesetzt.
+5. Erforderliche externe Kanäle und Konfigurationen wurden neu validiert.
 
-```sh
-./lzug-admin --engine "$ENGINE" --container "$CONTAINER" \
-  backup-restore --artifact '<artifact-name>' --replace < "$PRIVATE_KEY_FILE"
+## Private Identität über stdin oder TTY
+
+Statt einer Datei kann genau eine ausdrücklich gewählte Quelle verwendet werden:
+
+```console
+lzug-admin ... backup verify --artifact ./lzug-backup.lzug --identity-stdin
+lzug-admin ... backup verify --artifact ./lzug-backup.lzug --identity-prompt
 ```
 
-Vor der Aktivierung entsteht unter derselben Empfängerkonfiguration ein
-geschütztes `pre-restore`-Sicherheitsartefakt des bisherigen Standes.
-Ein Aktivierungsfehler versucht, diesen Sicherheitsstand kontrolliert
-zurückzuschieben.
-Bewahren Sie das Sicherheitsartefakt, den ursprünglichen Backup-Digest und die
-vollständige geheimnisfreie JSON-Antwort bis zum Abschluss der Abnahme auf.
+`--identity-stdin` verlangt umgeleitetes stdin; `--identity-prompt` verlangt ein TTY und deaktiviert Echo.
+Der Schlüsselwert gehört nie in argv, Umgebungsvariablen, normale Konfiguration, Shell-Verlauf, Tickets oder Logs.
 
-## Restore abnehmen
+## v0.6.0-Artefakte
 
-```sh
-./lzug-admin --engine "$ENGINE" --container "$CONTAINER" doctor
-curl -fsS http://127.0.0.1:8000/api/ready
-```
+v0.7.0 erkennt das proprietäre v0.6-Format eindeutig, liest es aber bewusst nicht.
+Gehen Sie für ein solches Artefakt ausschließlich so vor:
 
-Prüfen Sie zusätzlich über HTTPS mindestens eine reale Anmeldung mit Kennwort
-und TOTP, die erwarteten Ausschusszuordnungen sowie stichprobenartig vorhandene
-Dokumente.
-Geben Sie den Reverse Proxy erst bei `doctor`-Status `ok`, Readiness HTTP `200`
-und erfolgreicher fachlicher Stichprobe wieder frei.
+1. Verwenden Sie das veröffentlichte v0.6.0-Containerabbild und die passende v0.6.0-CLI mit der damaligen privaten Identität.
+2. Stellen Sie das Artefakt in einer isolierten v0.6.0-Instanz wieder her und nehmen Sie den Datenstand ab.
+3. Erzeugen und prüfen Sie vor dem Versionswechsel ein aktuelles v0.6.0-Backup.
+4. Führen Sie das reguläre Upgrade auf v0.7.0 aus.
+5. Erzeugen Sie sofort ein neues age-Backup und prüfen Sie es mit der neuen CLI.
 
-Restore erhält Konten, Rollen, Passwort-Hashes, TOTP-Zustand, Kalenderfeeds,
-Push-Registrierungen, Benachrichtigungen und Zustellhistorie.
-Aktive Sessions, offene Einladungs- und Recovery-Vorgänge, Recovery-Codes und
-technische Zustell-Claims werden absichtlich verworfen.
-Der Bericht nennt eine fehlende Pflichtkonfiguration als `not_ready` und eine
-fehlende optionale E-Mail- oder Web-Push-Konfiguration als `restricted`.
+Es gibt keine automatische Umschlüsselung und keinen Mischbetrieb.
+Bewahren Sie v0.6.0-Releaseartefakte und die damalige Identität so lange auf, wie v0.6-Backups aufbewahrt werden.
 
-Die automatisierten Referenztests für Snapshot, Beschädigung, falschen
-Schlüssel, leeren Restore, bestätigte Ersetzung, Migration und wiederhergestellte
-TOTP-Anmeldung liegen im
-[lokalen Admin- und Artefaktvertrag](https://github.com/lxndrp/lzug/blob/master/docs/developers/data-and-contracts.md#lokaler-admin-und-artefaktvertrag).
+## Verlust und Fehler
+
+- Bei Verlust der privaten Identität existiert kein Wiederherstellungsweg für ihre Artefakte.
+- Ein falscher Fingerabdruck, eine unsichere Schlüsseldatei, ein beschädigter Vorspann oder Ciphertext und eine fehlgeschlagene Backendprüfung brechen fail-closed ab.
+- Vorhandene Zieldateien werden nicht überschrieben; kontrollierbare temporäre Ausgaben werden bei Fehler entfernt.
+- Verändernde Operationen werden nach Transport- oder Streamabbruch nicht automatisch wiederholt.
+- Backupplanung, Fernübertragung, Aufbewahrung und automatische Rotation bleiben Betreiberverantwortung.

@@ -132,14 +132,15 @@ Bedienung, Inhalt und technische Grenzen stehen unter
 
 | Gegenstand | Verantwortung |
 | --- | --- |
-| Empfängerschlüssel | Der vorgesehene Empfänger oder eine ausdrücklich beauftragte Schlüsselverwahrung erzeugt das X25519-Schlüsselpaar. Der öffentliche Schlüssel wird über einen verifizierten Weg an den Betreiber gegeben; der private Schlüssel bleibt getrennt von Host, Container, `/data`, Artefakten und nicht autorisierten technischen Betreibern. |
+| Empfängerschlüssel | Der vorgesehene Empfänger oder eine ausdrücklich beauftragte Schlüsselverwahrung erzeugt das X25519-age-Schlüsselpaar mit `lzug-admin`. Der öffentliche Schlüssel wird über einen verifizierten Weg an den Betreiber gegeben; der private Schlüssel bleibt getrennt von Host, Container, `/data`, Artefakten und nicht autorisierten technischen Betreibern. |
 | Ziel und Ablage | Die verantwortliche Organisation bestimmt den zulässigen Zielort. Der technische Betreiber schützt lokale Zwischenstände und kopiert nur dorthin; lzug wählt keinen Fernspeicher. |
 | Fernübertragung | Der Betreiber verwendet einen freigegebenen Transportweg, prüft Artefaktname, Empfängerfingerabdruck und Integrität und vermeidet fachliche Inhalte oder private Schlüssel in argv, Logs und Tickets. lzug überträgt nichts automatisch. |
 | Aufbewahrung und Rotation | Die verantwortliche Organisation legt je Artefaktart die benötigte Dauer fest. lzug plant und rotiert nicht. Bei Schlüsselrotation werden neue Artefakte mit dem neuen öffentlichen Schlüssel erzeugt; alte Artefakte werden nicht automatisch umgeschlüsselt und benötigen ihren bisherigen privaten Schlüssel bis zu ihrer Löschung. |
 | Löschung | Betreiber, Speicherverantwortliche und Empfänger löschen ihre jeweiligen lokalen, entfernten und temporären Kopien nach Freigabe. lzug löscht veröffentlichte Artefakte nicht automatisch und kann die Löschung fremder Speicher nicht nachweisen. |
 
-Der private Schlüssel wird nur für eine nicht mutierende Prüfung oder einen
-Restore über den geschützten stdin-Kanal zugeführt.
+Der private Schlüssel wird nur lokal von `lzug-admin` aus einer geschützten
+Datei, ausdrücklich gewähltem stdin oder einer verdeckten TTY-Eingabe gelesen.
+Er wird weder dem Container noch dem Python-Backend zugeführt.
 Wenn der technische Betreiber nicht zum fachlichen Empfängerkreis gehört, muss
 der Schlüsselinhaber die Prüfung selbst oder über einen gesondert autorisierten
 geschützten Betriebsweg ausführen.
@@ -164,7 +165,8 @@ Supportsysteme.
   nicht automatisiert.
 - Es gibt keine automatische Aufbewahrungsauswertung, Löschwarteschlange,
   Artefaktlöschung oder Löschbestätigung für externe Speicher.
-- `v0.6.0` erzeugt keine X25519-Empfängerschlüssel über `lzug-admin`.
+- `v0.6.0` erzeugt keine X25519-Empfängerschlüssel über `lzug-admin`;
+  alte Artefakte benötigen den dokumentierten v0.6-Wiederherstellungspfad.
 - Restore unterstützt nur den dokumentierten Vorwärtspfad auf gleiche oder
   neuere kompatible Schemastände; es gibt keine Datenbank-Downgrade-Migration.
 - `rollback` ist nur eine nicht mutierende Kompatibilitätsfreigabe für ein
