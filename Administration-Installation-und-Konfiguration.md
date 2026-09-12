@@ -7,8 +7,7 @@ Sie verwendet das veröffentlichte OCI-Image, die zum selben Release gehörende
 
 ## Voraussetzungen
 
-- Docker mit Compose v2 oder Podman mit einem funktionsfähigen
-  `podman compose`-Provider;
+- Docker Engine auf Linux mit Compose v2;
 - ein dauerhaftes lokales Volume für `/data`;
 - ein betreiberseitiger HTTPS-Reverse-Proxy für jeden Zugriff außerhalb des
   Hosts;
@@ -71,13 +70,12 @@ geprüften Revision.
 ## Referenzkonfiguration
 
 `compose.yaml` liest die folgenden Werte beim Erzeugen des Containers.
-Jede Änderung wird erst durch erneutes `docker compose up -d` beziehungsweise
-`podman compose up -d` wirksam; ein bloßer Prozessneustart übernimmt geänderte
-Umgebungswerte nicht zuverlässig.
+Jede Änderung wird erst durch erneutes `docker compose up -d` wirksam;
+ein bloßer Prozessneustart übernimmt geänderte Umgebungswerte nicht zuverlässig.
 
 | Variable | Standard und Pflichtstatus | Geheimhaltungsbedarf | Wirkung beim erneuten `up -d` |
 | --- | --- | --- | --- |
-| `LZUG_IMAGE` | kein Standard, **Pflicht**; veröffentlichter SemVer-Tag oder Digest | nein | zieht und aktiviert das gewählte Image |
+| `LZUG_IMAGE` | kein Standard, **Pflicht**; exakte veröffentlichte SemVer-Version | nein | zieht und aktiviert das gewählte Image |
 | `LZUG_BIND_ADDRESS` | `127.0.0.1`, optional | nein | ändert die Host-Bindung; öffentlich nur hinter TLS-Proxy binden |
 | `LZUG_HOST_PORT` | `8000`, optional | nein | ändert den Host-Port |
 | `LZUG_DATA_VOLUME` | `lzug_data`, optional | nein | wählt ein anderes Volume; Daten werden nicht automatisch übertragen |
@@ -100,18 +98,21 @@ Umgebungswerte nicht zuverlässig.
 | `LZUG_ALLOWED_UPLOAD_MEDIA_TYPES` | PDF, JPEG, PNG und Text, optional | nein | ersetzt die erlaubte exakte Medientyp-Liste |
 | `LZUG_NOTIFICATION_SINK` | `false`, optional | nein | aktiviert internen beziehungsweise Operator-Sink |
 | `LZUG_EXTERNAL_URL` | leer, für Links und Push-Betrieb erforderlich | nein | setzt die exakte öffentliche HTTP(S)-Origin |
-| `LZUG_WEB_PUSH_VAPID_PRIVATE_KEY` | leer, optional; nur gemeinsam mit `LZUG_WEB_PUSH_SUBJECT` | **ja** | aktiviert Web Push |
+| `LZUG_WEB_PUSH_VAPID_PRIVATE_KEY` | leer, optional; nur gemeinsam mit `LZUG_WEB_PUSH_SUBJECT` | **ja** | aktiviert Web Push mit dem bestehenden VAPID-Schlüssel |
 | `LZUG_WEB_PUSH_SUBJECT` | leer, optional; nur gemeinsam mit VAPID-Schlüssel | nein | setzt den Web-Push-Kontakt |
 | `LZUG_SMTP_HOST` / `LZUG_SMTP_PORT` | leer / `25`, optional | Host nein | aktiviert E-Mail-Zustellung und wählt den Port |
 | `LZUG_SMTP_FROM` / `LZUG_SMTP_STARTTLS` | leer / `false`, optional | Absender nein | setzt Absender und Transportmodus |
 | `LZUG_SMTP_USERNAME` / `LZUG_SMTP_PASSWORD` | leer, optional | **ja** | setzt SMTP-Zugangsdaten |
+
+VAPID und der Web-Push-Versand werden durch `pywebpush` umgesetzt.
+Bestehende P-256-PEM-Schlüssel und registrierte Push-Endpunkte bleiben unverändert verwendbar.
 
 Bewahren Sie Secrets nicht im Repository, in Shell-Historien oder in
 weltlesbaren `.env`-Dateien auf.
 Die Referenz-Compose-Datei übergibt Provider-Secrets als Umgebungsvariablen und
 enthält noch keine eigene Secret-Store-Integration.
 Nutzen Sie deshalb den geschützten Secret-Mechanismus des Hostbetriebs und
-beschränken Sie Zugriff auf Engine, Servicekonfiguration und Container-Metadaten.
+beschränken Sie Zugriff auf Docker, Servicekonfiguration und Container-Metadaten.
 
 Der anwendungseigene Authentifizierungsschlüssel entsteht beim ersten Start als
 `/data/.lzug-auth.key` mit Modus `0600` und gehört später in das geschützte
@@ -123,29 +124,27 @@ Setzen oder ersetzen Sie ihn nicht manuell in einer bestehenden Instanz.
 Setzen Sie mindestens das Image und starten Sie die Referenzinstallation:
 
 ```sh
-ENGINE=docker
-export LZUG_IMAGE="ghcr.io/lxndrp/lzug:${VERSION}"
+export LZUG_IMAGE="ghcr.io/lxndrp/lzug-app:${VERSION}"
 export LZUG_EXTERNAL_URL="https://lzug.example.org"
 
-"$ENGINE" compose -f compose.yaml pull
-"$ENGINE" compose -f compose.yaml up -d
-"$ENGINE" compose -f compose.yaml ps
+docker compose -f compose.yaml pull
+docker compose -f compose.yaml up -d
+docker compose -f compose.yaml ps
 curl -fsS http://127.0.0.1:8000/api/health
 curl -fsS http://127.0.0.1:8000/api/ready
 ```
 
-Für Podman setzen Sie `ENGINE=podman`.
 Ermitteln Sie den tatsächlichen Compose-Containernamen und führen Sie die
 geheimnisfreie lokale Diagnose aus:
 
 ```sh
-CONTAINER_ID="$("$ENGINE" compose -f compose.yaml ps -q lzug)"
-CONTAINER="$("$ENGINE" inspect --format '{{.Name}}' "$CONTAINER_ID")"
+CONTAINER_ID="$(docker compose -f compose.yaml ps -q lzug)"
+CONTAINER="$(docker inspect --format '{{.Name}}' "$CONTAINER_ID")"
 CONTAINER="${CONTAINER#/}"
 
-./lzug-admin --engine "$ENGINE" --container "$CONTAINER" status
-./lzug-admin --engine "$ENGINE" --container "$CONTAINER" config
-./lzug-admin --engine "$ENGINE" --container "$CONTAINER" doctor
+./lzug-admin --container "$CONTAINER" status
+./lzug-admin --container "$CONTAINER" config
+./lzug-admin --container "$CONTAINER" doctor
 ```
 
 Exit `0` bedeutet betriebsbereit, `30` eine vollständig ausgeführte Diagnose
@@ -159,7 +158,7 @@ Inbetriebnahme.
 Erzeugen Sie auf einer noch kontenlosen Instanz genau einmal eine Einladung:
 
 ```sh
-./lzug-admin --engine "$ENGINE" --container "$CONTAINER" \
+./lzug-admin --container "$CONTAINER" \
   bootstrap --email betreiber@example.org
 ```
 
@@ -180,6 +179,25 @@ abgleichen.
 Setzen Sie `LZUG_EXTERNAL_URL` auf die exakte öffentliche HTTPS-Origin.
 Bei reinem same-origin-Betrieb bleibt `LZUG_CORS_ALLOWED_ORIGINS` leer.
 
+`LZUG_MAX_REQUEST_BYTES` begrenzt die tatsächlich eingelesenen Requestdaten
+auch ohne verlässliches `Content-Length`.
+Zu große Längenangaben werden vor dem Lesen abgewiesen;
+beim Überschreiten während des Einlesens antwortet die Anwendung mit `413`
+und liest den restlichen Body nicht weiter.
+Bodylose Pfade puffern keine Requestdaten.
+Der Anwendungspuffer hält höchstens das konfigurierte Limit;
+der jeweils vom ASGI-Server gelieferte Chunk und dessen Transportpuffer
+kommen hinzu und werden nicht durch dieses Limit dimensioniert.
+Uvicorn begrenzt vorgelagertes Einlesen über seine Flusskontrolle und liest
+nach einer abgeschlossenen Antwort den restlichen Request nicht für die
+Anwendung ein.
+Der Proxy muss eigene Größen- und Zeitlimits setzen und gültiges
+HTTP-Framing an Uvicorn weitergeben.
+`Transfer-Encoding` wird von lzug weiterhin mit `400` abgewiesen;
+der Proxy muss Chunked-Requests entsprechend aufbereiten.
+Siehe [Uvicorn-Serververhalten](https://github.com/Kludex/uvicorn/blob/0.52.4/docs/server-behavior.md)
+und [ASGI-Requestereignisse](https://asgi.readthedocs.io/en/stable/specs/www.html#request-receive-event).
+
 Der Container stellt selbst kein TLS bereit.
-Engine-Socket, `/data`, Betreiber-CLI und der lokale Python-Adminprozess dürfen
+Docker-Socket, `/data`, Betreiber-CLI und der lokale Python-Adminprozess dürfen
 niemals über den Reverse Proxy erreichbar sein.
