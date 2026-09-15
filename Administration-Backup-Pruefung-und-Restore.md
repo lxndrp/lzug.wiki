@@ -33,7 +33,7 @@ Vergleichen Sie den vollständigen `sha256:`-Fingerabdruck über einen verifizie
 Setzen Sie den ersten Empfänger mit einem lokalen Besitznachweis:
 
 ```console
-lzug-admin --container "$CONTAINER" backup recipient set \
+lzug-admin --endpoint "$LZUG_ADMIN_ENDPOINT" backup recipient set \
   --identity-file /geschuetzter/pfad/lzug-backup.agekey
 ```
 
@@ -41,7 +41,7 @@ lzug-admin --container "$CONTAINER" backup recipient set \
 Ein Wechsel verlangt eine neue lokale Identität und bestätigt den alten und neuen Fingerabdruck:
 
 ```console
-lzug-admin --container "$CONTAINER" backup recipient replace \
+lzug-admin --endpoint "$LZUG_ADMIN_ENDPOINT" backup recipient replace \
   --identity-file /geschuetzter/pfad/lzug-backup-neu.agekey
 ```
 
@@ -57,10 +57,10 @@ Danach ist die auditierte Datenbankkonfiguration maßgeblich.
 Die Zieldatei liegt auf dem Bedienrechner und muss neu sein:
 
 ```console
-lzug-admin --container "$CONTAINER" backup create \
+lzug-admin --endpoint "$LZUG_ADMIN_ENDPOINT" backup create \
   --output ./lzug-backup.lzug
 
-lzug-admin --container "$CONTAINER" backup verify \
+lzug-admin --endpoint "$LZUG_ADMIN_ENDPOINT" backup verify \
   --artifact ./lzug-backup.lzug \
   --identity-file /geschuetzter/pfad/lzug-backup.agekey
 ```
@@ -74,7 +74,7 @@ Protokollieren Sie Artefaktdigest, Fingerabdruck, Zeitpunkt, CLI-/Releaseversion
 Der Export erhält genau einen ausdrücklich autorisierten öffentlichen age-Empfänger und verändert die Backup-Konfiguration nicht:
 
 ```console
-lzug-admin --container "$CONTAINER" export create \
+lzug-admin --endpoint "$LZUG_ADMIN_ENDPOINT" export create \
   --recipient 'age1...' \
   --output ./lzug-export.lzug
 ```
@@ -83,7 +83,7 @@ Bestätigen Sie interaktiv den vollständigen Fingerabdruck oder verwenden Sie n
 Der Empfänger prüft anschließend lokal:
 
 ```console
-lzug-admin --container "$CONTAINER" export verify \
+lzug-admin --endpoint "$LZUG_ADMIN_ENDPOINT" export verify \
   --artifact ./lzug-export.lzug \
   --identity-file /geschuetzter/pfad/export.agekey
 ```
@@ -94,7 +94,7 @@ Prüfen Sie Artefakt, Identität, freien Speicher, Zielrelease und erforderliche
 Ein leeres Ziel wird mit folgendem Befehl wiederhergestellt:
 
 ```console
-lzug-admin --container "$CONTAINER" backup restore \
+lzug-admin --endpoint "$LZUG_ADMIN_ENDPOINT" backup restore \
   --artifact ./lzug-backup.lzug \
   --identity-file /geschuetzter/pfad/lzug-backup.agekey
 ```

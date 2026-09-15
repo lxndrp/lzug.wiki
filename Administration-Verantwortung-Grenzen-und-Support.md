@@ -187,9 +187,9 @@ Supportsysteme.
 Führen Sie vor einer Meldung aus:
 
 ```sh
-./lzug-admin --container "$CONTAINER" status
-./lzug-admin --container "$CONTAINER" config
-./lzug-admin --container "$CONTAINER" doctor
+./lzug-admin --endpoint "$LZUG_ADMIN_ENDPOINT" system status
+./lzug-admin --endpoint "$LZUG_ADMIN_ENDPOINT" system config
+./lzug-admin --endpoint "$LZUG_ADMIN_ENDPOINT" system doctor
 docker compose -f compose.yaml ps
 ```
 

@@ -48,20 +48,26 @@ Datenbestand; der private Empfängerschlüssel gehört weder in diese Datei noch
 in den Container.
 
 Stoppen Sie die Referenzinstallation und starten Sie den Wartungscontainer mit
-demselben persistenten Volume:
+demselben persistenten Volume und dem gebundenen Admin-Socket:
 
 ```sh
 DATA_VOLUME="${LZUG_DATA_VOLUME:-lzug_data}"
 MAINTENANCE_ENV_FILE=/geschuetzter/pfad/lzug-maintenance.env
+SOCKET_DIR="${LZUG_ADMIN_SOCKET_DIR:-$PWD/var/lzug-admin}"
 
 docker compose -f compose.yaml stop lzug
+mkdir -p "$SOCKET_DIR"
+chmod 0750 "$SOCKET_DIR"
 docker run --detach --name lzug-maintenance \
   --read-only \
   --tmpfs /tmp:rw,noexec,nosuid,nodev \
   --env-file "$MAINTENANCE_ENV_FILE" \
   --env LZUG_LIFECYCLE_MAINTENANCE=true \
   --mount "type=volume,source=${DATA_VOLUME},target=/data" \
-  --entrypoint sleep "$TARGET_IMAGE" infinity
+  --mount "type=bind,source=$SOCKET_DIR,target=/run/lzug-admin" \
+  "$TARGET_IMAGE" \
+  --host 127.0.0.1 --port 8000 \
+  --admin-socket-dir /run/lzug-admin --admin-socket-gid 10001
 ```
 
 Der Wartungscontainer darf keinen Port veröffentlichen.
@@ -80,7 +86,8 @@ Bei ausstehenden Migrationen ist die ausdrückliche Bestätigung zwingend:
 
 ```sh
 PRIVATE_KEY_FILE=/geschuetzter/pfad/lzug-backup.agekey
-./lzug-admin --container lzug-maintenance \
+docker exec --user 10001:10001 lzug-maintenance \
+  /usr/local/bin/lzug-admin --endpoint unix:///run/lzug-admin/admin.sock \
   upgrade apply \
   --backup-output ./lzug-pre-upgrade.lzug \
   --identity-file "$PRIVATE_KEY_FILE" \
@@ -108,10 +115,9 @@ docker rm --force lzug-maintenance
 export LZUG_IMAGE="$TARGET_IMAGE"
 docker compose -f compose.yaml up -d
 
-CONTAINER_ID="$(docker compose -f compose.yaml ps -q lzug)"
-CONTAINER="$(docker inspect --format '{{.Name}}' "$CONTAINER_ID")"
-CONTAINER="${CONTAINER#/}"
-./lzug-admin --container "$CONTAINER" system doctor
+export LZUG_ADMIN_SOCKET_DIR="$PWD/var/lzug-admin"
+export LZUG_ADMIN_ENDPOINT="unix://$LZUG_ADMIN_SOCKET_DIR/admin.sock"
+./lzug-admin --endpoint "$LZUG_ADMIN_ENDPOINT" system doctor
 curl -fsS http://127.0.0.1:8000/api/ready
 ```
 
@@ -158,7 +164,9 @@ Das Zielrelease muss diesen Lifecycle-Vertrag selbst enthalten;
 freigegeben werden.
 
 ```sh
-./lzug-admin --container lzug-maintenance upgrade rollback
+docker exec --user 10001:10001 lzug-maintenance \
+  /usr/local/bin/lzug-admin --endpoint unix:///run/lzug-admin/admin.sock \
+  upgrade rollback
 ```
 
 `rollback` verändert weder Datenbank noch Dokumente.

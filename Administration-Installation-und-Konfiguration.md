@@ -25,12 +25,12 @@ Restore-Artefakte ein.
 
 Wählen Sie ausschließlich eine Version, die auf der
 [Release-Seite](https://github.com/lxndrp/lzug/releases) veröffentlicht ist.
-Das folgende Beispiel zeigt das Namensschema mit `v0.5.0`; für die in den
-weiteren Seiten beschriebenen Betriebsbefehle ist mindestens `v0.6.0`
-erforderlich.
+Das folgende Beispiel verwendet `v0.9.0` als veröffentlichte Version.
+Verwenden Sie für die weiteren Seiten mindestens ein Release,
+das den versionierten Admin-Socket und den aktuellen CLI-Vertrag ausliefert.
 
 ```sh
-VERSION=0.5.0
+VERSION=0.9.0
 OS=linux
 ARCH=amd64
 
@@ -119,7 +119,7 @@ Der anwendungseigene Authentifizierungsschlüssel entsteht beim ersten Start als
 vollständige Backup.
 Setzen oder ersetzen Sie ihn nicht manuell in einer bestehenden Instanz.
 
-## Start und Diagnose
+## Socketzugriff
 
 Setzen Sie mindestens das Image und starten Sie die Referenzinstallation:
 
@@ -134,18 +134,27 @@ curl -fsS http://127.0.0.1:8000/api/health
 curl -fsS http://127.0.0.1:8000/api/ready
 ```
 
-Ermitteln Sie den tatsächlichen Compose-Containernamen und führen Sie die
-geheimnisfreie lokale Diagnose aus:
+Bereiten Sie das gebundene Socket-Verzeichnis vor und führen Sie die
+geheimnisfreie lokale Diagnose über den bereitgestellten Unix-Socket aus:
 
 ```sh
-CONTAINER_ID="$(docker compose -f compose.yaml ps -q lzug)"
-CONTAINER="$(docker inspect --format '{{.Name}}' "$CONTAINER_ID")"
-CONTAINER="${CONTAINER#/}"
+mkdir -p ./var/lzug-admin
+chmod 0750 ./var/lzug-admin
+export LZUG_ADMIN_SOCKET_DIR="$PWD/var/lzug-admin"
+export LZUG_ADMIN_ENDPOINT="unix://$LZUG_ADMIN_SOCKET_DIR/admin.sock"
 
-./lzug-admin --container "$CONTAINER" status
-./lzug-admin --container "$CONTAINER" config
-./lzug-admin --container "$CONTAINER" doctor
+./lzug-admin --endpoint "$LZUG_ADMIN_ENDPOINT" system status
+./lzug-admin --endpoint "$LZUG_ADMIN_ENDPOINT" system config
+./lzug-admin --endpoint "$LZUG_ADMIN_ENDPOINT" system doctor
 ```
+
+Die CLI aus demselben Release wie das Image muss den Socket als lokale Datei
+erreichen können.
+Für einen entfernten Host stellen Sie den geprüften Socket über den
+freigegebenen Betriebsweg bereit; die CLI akzeptiert dafür nur einen
+ausdrücklich angegebenen lokalen Unix- oder Loopback-Endpunkt.
+Containername, Docker-Socket und ein lokaler Python-Adminprozess sind keine
+CLI-Ziele.
 
 Exit `0` bedeutet betriebsbereit, `30` eine vollständig ausgeführte Diagnose
 mit Warnung und `31` mindestens einen Betriebsfehler.
@@ -158,8 +167,8 @@ Inbetriebnahme.
 Erzeugen Sie auf einer noch kontenlosen Instanz genau einmal eine Einladung:
 
 ```sh
-./lzug-admin --container "$CONTAINER" \
-  bootstrap --email betreiber@example.org
+./lzug-admin --endpoint "$LZUG_ADMIN_ENDPOINT" \
+  account bootstrap --email betreiber@example.org
 ```
 
 Die Ausgabe enthält das Einladungstoken genau einmal.
