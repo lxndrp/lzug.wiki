@@ -155,6 +155,12 @@ freigegebenen Betriebsweg bereit; die CLI akzeptiert dafür nur einen
 ausdrücklich angegebenen lokalen Unix- oder Loopback-Endpunkt.
 Containername, Docker-Socket und ein lokaler Python-Adminprozess sind keine
 CLI-Ziele.
+Der Backendprozess prüft neben den Dateirechten auch die Peer-Credentials.
+Der aufrufende Prozess muss deshalb als primäre Gruppen-ID die unter
+`--admin-socket-gid` konfigurierte Operator-GID verwenden; eine ausschließlich
+ergänzende Gruppenmitgliedschaft genügt nicht.
+Das gilt auch für die Lifecycle-Befehle in
+[Update und Rollback](Administration-Update-und-Rollback).
 
 Exit `0` bedeutet betriebsbereit, `30` eine vollständig ausgeführte Diagnose
 mit Warnung und `31` mindestens einen Betriebsfehler.

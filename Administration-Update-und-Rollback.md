@@ -1,8 +1,10 @@
 # Update und Rollback
 
 Diese Verfahren stehen ab `v0.6.0` zur Verfügung.
-Sie werden ausschließlich mit veröffentlichten Release-Artefakten in einem
-dedizierten Wartungscontainer ausgeführt.
+Das Backend wird dafür mit veröffentlichten Release-Artefakten in einem
+dedizierten Wartungscontainer betrieben.
+Die portable `lzug-admin` aus demselben Release führen Sie auf dem
+Bedienrechner über den dort bereitgestellten Admin-Socket aus.
 Der normale Anwendungscontainer ist dabei gestoppt; der Wartungscontainer
 veröffentlicht keinen Port und startet keinen Server.
 
@@ -78,26 +80,44 @@ Das Backend weist den Lifecycle-Aufruf außerdem ab, wenn der normale
 
 `upgrade apply` prüft Release-Identität, Migrationshistorie, Zielpfad und
 Wartungsgrenze.
-Die CLI erzeugt davor lokal ein age-geschütztes vollständiges Backup des
-aktuellen Datenstands und prüft es mit der lokalen privaten Identität, bevor
-eine Migration beginnt.
+Die CLI erzeugt davor auf dem Bedienrechner ein age-geschütztes vollständiges
+Backup des aktuellen Datenstands und prüft es mit der dortigen privaten
+Identität, bevor eine Migration beginnt.
+Der Hostpfad des gebundenen Socket-Verzeichnisses muss für den Bedienrechner
+als lokale Datei erreichbar sein; `/run/lzug-admin/admin.sock` ist der
+Containerpfad und nicht der CLI-Endpunkt auf dem Host.
 
-Bei ausstehenden Migrationen ist die ausdrückliche Bestätigung zwingend:
+Prüfen Sie den Migrationsplan und starten Sie `upgrade apply` nur, wenn eine
+unterstützte Migration aussteht.
+Die CLI und das Beispiel verwenden den Host-Socketpfad, eine lokale
+Schlüsseldatei und ein neues lokales Backupziel:
 
 ```sh
+SOCKET_DIR="${LZUG_ADMIN_SOCKET_DIR:-$PWD/var/lzug-admin}"
+ADMIN_ENDPOINT="unix://${SOCKET_DIR}/admin.sock"
 PRIVATE_KEY_FILE=/geschuetzter/pfad/lzug-backup.agekey
-docker exec --user 10001:10001 lzug-maintenance \
-  /usr/local/bin/lzug-admin --endpoint unix:///run/lzug-admin/admin.sock \
-  upgrade apply \
-  --backup-output ./lzug-pre-upgrade.lzug \
+BACKUP_FILE="$PWD/lzug-pre-upgrade.lzug"
+
+./lzug-admin --endpoint "$ADMIN_ENDPOINT" upgrade status
+./lzug-admin --endpoint "$ADMIN_ENDPOINT" upgrade apply \
+  --backup-output "$BACKUP_FILE" \
   --identity-file "$PRIVATE_KEY_FILE" \
   --confirm-irreversible
 ```
 
-Die Bestätigung ersetzt weder Backup noch kryptographische und fachliche
-Prüfung.
-Ohne ausstehende Migration darf `--confirm-irreversible` entfallen; das
-vollständige Backup wird trotzdem erzeugt und geprüft.
+Die private Identität muss zum aktiven Backup-Empfänger passen; das lokale
+Backupziel muss neu und für den Bedienprozess schreibbar sein.
+Führen Sie den Befehl in einem interaktiven Terminal aus und bestätigen Sie
+dort das angezeigte Ziel und den Migrationsplan.
+`--confirm-irreversible` ist bei `upgrade apply` zwingend; `--force` ersetzt
+diese ausdrückliche Bestätigung nicht.
+Nur bei einem bewusst nichtinteraktiven Aufruf kommt zusätzlich `--force`
+vor `upgrade apply` hinzu, um die gewöhnliche Terminalbestätigung zu
+überspringen.
+`upgrade apply` ist kein reiner Backupbefehl und bricht ohne unterstützte
+ausstehende Migration ab.
+Für ein Backup ohne Migration verwenden Sie den getrennten
+[Backupablauf](Administration-Backup-Pruefung-und-Restore#backup-erzeugen-und-pruefen).
 
 Ein geeignetes Backup muss entschlüsselbar und vollständig sein, exakt zum
 Quellschema und zum ausstehenden Zielpfad passen und darf keine fehlende
@@ -163,10 +183,12 @@ Das Zielrelease muss diesen Lifecycle-Vertrag selbst enthalten;
 `v0.5.0` und ältere Releases können deshalb nicht per `lzug-admin upgrade rollback`
 freigegeben werden.
 
+Führen Sie auch die Kompatibilitätsprüfung auf dem Bedienrechner mit der CLI
+des älteren Zielreleases über denselben Host-Socket aus:
+
 ```sh
-docker exec --user 10001:10001 lzug-maintenance \
-  /usr/local/bin/lzug-admin --endpoint unix:///run/lzug-admin/admin.sock \
-  upgrade rollback
+ADMIN_ENDPOINT="unix://${SOCKET_DIR}/admin.sock"
+./lzug-admin --endpoint "$ADMIN_ENDPOINT" upgrade rollback
 ```
 
 `rollback` verändert weder Datenbank noch Dokumente.
